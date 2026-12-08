@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Token Radar — pre-token protocols ranked by implied value</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<a class="skip" href="#board">Skip to the board</a>
+
+<header class="topbar">
+  <div class="brand"><span class="pulse" aria-hidden="true"></span><span class="brand-name">TOKEN&nbsp;RADAR</span><span class="brand-sub">pre-token protocol board</span></div>
+  <div class="top-chips">
+    <span class="chip">Snapshot <b id="chip-date">—</b></span>
+    <span class="chip">Model <b id="chip-model">—</b></span>
+    <span class="chip">Source <b>DefiLlama</b></span>
+  </div>
+</header>
+
+<main id="board" tabindex="-1">
+  <section class="hero" aria-label="Overview">
+    <div class="hero-copy">
+      <p class="kicker">178 pre-token protocols · one model · no hand-picks</p>
+      <h1>Which unlaunched protocol is worth <em>farming</em> next?</h1>
+      <p class="lede">Every protocol without a token is scored by the same formula — its locked value, priced at what live protocols in its category actually trade for. The watchlist is the floor: TVL of at least <b id="lede-floor">$50M</b> and no token on record. Below it, the early radar watches the rest.</p>
+      <dl class="stats">
+        <div class="stat"><dt>Pre-token rows scored</dt><dd id="stat-board">—</dd></div>
+        <div class="stat"><dt>Watchlist · TVL ≥ floor</dt><dd id="stat-watch">—</dd></div>
+        <div class="stat"><dt>Early radar · below floor</dt><dd id="stat-early">—</dd></div>
+        <div class="stat"><dt>Live-token · set aside</dt><dd id="stat-live">—</dd></div>
+      </dl>
+    </div>
+    <div class="top3-wrap">
+      <p class="top3-label">Top 3 by implied value</p>
+      <div class="top3" id="top3"></div>
+      <p class="top3-note">Implied value is a model, not a price — and never a promise of an airdrop.</p>
+    </div>
+  </section>
+
+  <section class="controls" aria-label="Board filters">
+    <div class="field grow">
+      <label for="q">Search</label>
+      <input type="search" id="q" placeholder="Name, slug, category or chain…" autocomplete="off">
+    </div>
+    <div class="field">
+      <label for="category">Category</label>
+      <select id="category"></select>
+    </div>
+    <div class="field">
+      <label for="chain">Chain</label>
+      <select id="chain"></select>
+    </div>
+    <div class="field">
+      <span class="lbl" id="scope-lbl">Scope</span>
+      <div class="seg" role="group" aria-labelledby="scope-lbl">
+        <button type="button" data-scope="all" aria-pressed="true">All 178</button>
+        <button type="button" data-scope="watch" aria-pressed="false">Watchlist</button>
+        <button type="button" data-scope="early" aria-pressed="false">Early</button>
+      </div>
+    </div>
+    <div class="field">
+      <label for="sort">Sort by</label>
+      <select id="sort">
+        <option value="implied">Implied value</option>
+        <option value="tvl">TVL</option>
+        <option value="growth">7d change</option>
+        <option value="age">Age</option>
+        <option value="name">Name A–Z</option>
+      </select>
+    </div>
+    <div class="field">
+      <span class="lbl" id="tab-lbl">Token status</span>
+      <div class="seg" role="group" aria-labelledby="tab-lbl">
+        <button type="button" data-tab="pre-token" aria-pressed="true">Pre-token</button>
+        <button type="button" data-tab="live" aria-pressed="false">Live token</button>
+      </div>
+    </div>
+    <p class="count" id="count" aria-live="polite"></p>
+  </section>
+
+  <section id="table-wrap" aria-label="Protocol board"></section>
+
+  <section class="method" aria-label="Methodology">
+    <div class="method-head">
+      <h2>How implied value is computed</h2>
+      <p>One function scores every row. No protocol name is special-cased, no row is hand-picked, and the detail drawer recomputes each row from the same inputs so you can check the arithmetic.</p>
+    </div>
+    <p class="formula"><code>implied = TVL × category&nbsp;multiple × growth × maturity × chain</code></p>
+    <div class="method-grid">
+      <div class="mcard"><h3>Category multiple</h3><p>Winsorised median <b>FDV&nbsp;/&nbsp;TVL</b> of live-token protocols in the same category — each ratio clamped to <b>0.05–1</b>, then shrunk toward the overall median <b id="m-overall">0.205</b> with prior weight <b id="m-prior">4</b>, capped at <b id="m-cap">0.45</b>. Thin categories borrow the market average; no category can price itself above the cap.</p></div>
+      <div class="mcard"><h3>Growth</h3><p><code>1 + clamp(7d&nbsp;change, −50%, +100%) × 0.6</code>. A hot week lifts the score, a cold week cuts it — but a single week can never dominate the valuation.</p></div>
+      <div class="mcard"><h3>Maturity</h3><p><code>0.60 + min(age, 1095d) / 1095 × 0.40</code>. Age is time since first listing with no token; a protocol that has run three tokenless years earns the full <b>1.00</b>. Unknown age counts as <b>365 days</b>.</p></div>
+      <div class="mcard"><h3>Chain</h3><p><code>1 + 0.02 × min(chains − 1, 4)</code> — <b>1.00–1.08</b>. Being live on more chains is a small bonus, never the story.</p></div>
+    </div>
+    <p class="excl"><b>Excluded from the ranking:</b> CEXs, bridges, liquid staking / restaking and restaked BTC, names containing “wrapped / staked / staking”, and versioned pools (names ending in V2, v2, 1.0…). Live-token protocols are set aside on their own tab, priced by market cap — a fact, not a model.</p>
+  </section>
+
+  <footer class="foot">
+    <span id="foot-source">—</span>
+    <span>Implied value is an estimate from a snapshot, not a price and not investment advice. A high rank does not mean a token is coming.</span>
+  </footer>
+</main>
+
+<div class="backdrop" id="backdrop" hidden></div>
+<aside class="drawer" id="drawer" aria-label="Protocol detail" hidden></aside>
+
+<script src="../data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
